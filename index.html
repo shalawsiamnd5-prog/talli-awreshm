@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talli Awreshm | تالی ئاوریشم</title>
+<style>
+body{margin:0;font-family:Arial;background:#f5f5f5;color:#222}
+header{background:#075b45;color:white;text-align:center;padding:25px}
+header h1{margin:0;font-size:30px}
+nav{background:#064533;padding:14px;text-align:center}
+nav a{color:white;margin:10px;text-decoration:none}
+section{padding:20px;max-width:900px;margin:auto}
+.card{background:white;padding:18px;margin:15px 0;border-radius:12px;box-shadow:0 2px 8px #ddd}
+button{background:#087b58;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;margin:5px}
+input{padding:12px;margin:6px 0;width:90%;border:1px solid #ccc;border-radius:7px}
+.price{color:#087b58;font-size:22px;font-weight:bold}
+footer{text-align:center;background:#064533;color:white;padding:20px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌿 Talli Awreshm</h1>
+<p>بەخێربێن بۆ کۆمپانیای تالی ئاوریشم</p>
+</header>
+
+<nav>
+<a href="#shop">کاڵاکان</a>
+<a href="#contact">پەیوەندی</a>
+<a href="#admin">بەڕێوەبردن</a>
+</nav>
+
+<section id="shop">
+<h2>🛍️ کاڵاکانمان</h2>
+<div id="products"></div>
+</section>
+
+<section id="contact">
+<div class="card">
+<h2>📞 داواکاری و پەیوەندی</h2>
+<p>بۆ کڕین و داواکردن لە واتساپ پەیوەندیمان پێوە بکەن.</p>
+<button onclick="orderAll()">داواکردن لە واتساپ</button>
+</div>
+</section>
+
+<section id="admin">
+<div class="card">
+<h2>🔐 بەشی تایبەتی بەڕێوەبردن</h2>
+<input id="password" type="password" placeholder="وشەی نهێنی">
+<button onclick="login()">چوونەژوورەوە</button>
+<div id="panel" class="hidden">
+<h3>زیادکردنی کاڵا</h3>
+<input id="name" placeholder="ناوی کاڵا">
+<input id="buy" type="number" placeholder="نرخی کڕین">
+<input id="sell" type="number" placeholder="نرخی فرۆشتن">
+<input id="stock" type="number" placeholder="ژمارەی کاڵا">
+<button onclick="addProduct()">زیادکردن</button>
+
+<h3>تۆمارکردنی فرۆشتن</h3>
+<input id="saleId" type="number" placeholder="ژمارەی کاڵا (لە لیستەکە)">
+<input id="saleQty" type="number" placeholder="ژمارەی فرۆشراو">
+<button onclick="recordSale()">تۆمارکردنی فرۆشتن</button>
+
+<h3>تۆمارکردنی خەرجی</h3>
+<input id="expense" type="number" placeholder="بڕی خەرجی بە دینار">
+<button onclick="addExpense()">تۆمارکردن</button>
+
+<h3>📦 کۆگا و حسابات</h3>
+<div id="inventory"></div>
+<div id="report"></div>
+</div>
+</div>
+</section>
+
+<footer>
+<p>© Talli Awreshm</p>
+<p>خزمەتگوزاری و کوالێتی باشتر</p>
+</footer>
+
+<script>
+let products=JSON.parse(localStorage.getItem("products")||"[]");
+let sales=JSON.parse(localStorage.getItem("sales")||"[]");
+let expenses=JSON.parse(localStorage.getItem("expenses")||"[]");
+
+function save(){
+localStorage.setItem("products",JSON.stringify(products));
+localStorage.setItem("sales",JSON.stringify(sales));
+localStorage.setItem("expenses",JSON.stringify(expenses));
+}
+
+function render(){
+document.getElementById("products").innerHTML=products.map((p,i)=>`
+<div class="card">
+<h3>${p.name}</h3>
+<p class="price">${Number(p.sell).toLocaleString()} دینار</p>
+<p>بەردەست: ${p.stock}</p>
+<button onclick="order(${i})">داواکردن</button>
+</div>`).join("");
+
+document.getElementById("inventory").innerHTML=products.map((p,i)=>`
+<div class="card">
+${i+1}. ${p.name}<br>
+نرخی کڕین: ${p.buy}<br>
+نرخی فرۆشتن: ${p.sell}<br>
+ماوە لە کۆگا: ${p.stock}
+</div>`).join("");
+
+let income=sales.reduce((a,s)=>a+s.profit,0);
+let cost=expenses.reduce((a,e)=>a+e,0);
+document.getElementById("report").innerHTML=`
+<div class="card">
+<h3>ڕاپۆرتی حسابات</h3>
+کۆی قازانجی فرۆشتن: ${income.toLocaleString()} دینار<br>
+کۆی خەرجی: ${cost.toLocaleString()} دینار<br>
+<strong>قازانج/زیانی کۆتایی: ${(income-cost).toLocaleString()} دینار</strong>
+</div>`;
+}
+
+function login(){
+if(document.getElementById("password").value==="1234"){
+document.getElementById("panel").classList.remove("hidden");
+}else alert("وشەی نهێنی هەڵەیە");
+}
+
+function addProduct(){
+let name=document.getElementById("name").value;
+let buy=Number(document.getElementById("buy").value);
+let sell=Number(document.getElementById("sell").value);
+let stock=Number(document.getElementById("stock").value);
+if(!name||buy<0||sell<=0||stock<0)return alert("زانیارییەکان پڕ بکەرەوە");
+products.push({name,buy,sell,stock});
+save();render();alert("کاڵاکە زیادکرا");
+}
+
+function recordSale(){
+let i=Number(document.getElementById("saleId").value)-1;
+let q=Number(document.getElementById("saleQty").value);
+if(!products[i]||q<=0||q>products[i].stock)return alert("زانیاری فرۆشتن هەڵەیە");
+products[i].stock-=q;
+sales.push({profit:(products[i].sell-products[i].buy)*q});
+save();render();alert("فرۆشتن تۆمارکرا");
+}
+
+function addExpense(){
+let e=Number(document.getElementById("expense").value);
+if(e<=0)return alert("بڕی خەرجی بنووسە");
+expenses.push(e);save();render();alert("خەرجی تۆمارکرا");
+}
+
+function order(i){
+let p=products[i];
+let msg=`سڵاو، دەمەوێت ${p.name} بکڕم. نرخی ${p.sell} دینار`;
+window.open("https://wa.me/9647507845384?text="+encodeURIComponent(msg));
+}
+
+function orderAll(){
+window.open("https://wa.me/9647507845384");
+}
+
+render();
+</script>
+</body>
+</html>
