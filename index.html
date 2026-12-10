@@ -5,27 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Talli Awreshm | تالی ئاوریشم</title>
 <style>
-body{margin:0;font-family:Arial;background:#f5f5f5;color:#222}
-header{background:#075b45;color:white;text-align:center;padding:25px}
+:root{--green:#075b45;--dark:#064533;--light:#f3f8f5;--gold:#d7b56d}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#202820;line-height:1.7}
+header{background:linear-gradient(135deg,#064533,#087b58);color:white;text-align:center;padding:30px 15px}
 header h1{margin:0;font-size:30px}
-nav{background:#064533;padding:14px;text-align:center}
-nav a{color:white;margin:10px;text-decoration:none}
-section{padding:20px;max-width:900px;margin:auto}
-.card{background:white;padding:18px;margin:15px 0;border-radius:12px;box-shadow:0 2px 8px #ddd}
-button{background:#087b58;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;margin:5px}
-input{padding:12px;margin:6px 0;width:90%;border:1px solid #ccc;border-radius:7px}
+nav{background:var(--dark);padding:12px;text-align:center;position:sticky;top:0;z-index:5}
+nav a{color:white;margin:0 9px;text-decoration:none;font-weight:bold}
+section{padding:20px 14px;max-width:950px;margin:auto}
+h2{color:var(--green)}
+.card{background:white;padding:17px;margin:13px 0;border-radius:14px;box-shadow:0 3px 12px #173d2b12}
+button,.button{background:#087b58;color:white;border:0;padding:10px 16px;border-radius:9px;cursor:pointer;margin:4px;font-size:15px}
+button.secondary{background:#e8f1ec;color:#075b45}
+button.danger{background:#a52d2d}
+input,select{display:block;width:100%;padding:12px;margin:7px 0;border:1px solid #cbd8d0;border-radius:8px;font-size:15px;background:white}
 .price{color:#087b58;font-size:22px;font-weight:bold}
-footer{text-align:center;background:#064533;color:white;padding:20px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.filters button.active{background:#d7b56d;color:#26352a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.product h3{margin:0 0 5px}
+.small{font-size:13px;color:#68756c}
 .hidden{display:none}
+.stat{padding:12px;background:#edf6f0;border-radius:10px;margin:7px 0}
+footer{text-align:center;background:var(--dark);color:white;padding:20px;margin-top:25px}
+hr{border:0;border-top:1px solid #e4ebe6;margin:18px 0}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🌿 Talli Awreshm</h1>
 <p>بەخێربێن بۆ کۆمپانیای تالی ئاوریشم</p>
+<p>کوالێتی و خزمەتگوزاری باشتر</p>
 </header>
-
 <nav>
 <a href="#shop">کاڵاکان</a>
 <a href="#contact">پەیوەندی</a>
@@ -34,7 +45,9 @@ footer{text-align:center;background:#064533;color:white;padding:20px}
 
 <section id="shop">
 <h2>🛍️ کاڵاکانمان</h2>
-<div id="products"></div>
+<p>بەشی پۆلەکان</p>
+<div id="filters" class="filters"></div>
+<div id="products" class="grid"></div>
 </section>
 
 <section id="contact">
@@ -51,114 +64,103 @@ footer{text-align:center;background:#064533;color:white;padding:20px}
 <input id="password" type="password" placeholder="وشەی نهێنی">
 <button onclick="login()">چوونەژوورەوە</button>
 <div id="panel" class="hidden">
-<h3>زیادکردنی کاڵا</h3>
+<hr>
+<h3>➕ زیادکردن / دەستکاریکردنی کاڵا</h3>
 <input id="name" placeholder="ناوی کاڵا">
-<input id="buy" type="number" placeholder="نرخی کڕین">
-<input id="sell" type="number" placeholder="نرخی فرۆشتن">
-<input id="stock" type="number" placeholder="ژمارەی کاڵا">
-<button onclick="addProduct()">زیادکردن</button>
+<select id="category">
+<option value="شامپۆ">شامپۆ</option>
+<option value="لیسا">لیسا</option>
+<option value="بەرهەمی تر">بەرهەمی تر</option>
+</select>
+<input id="buy" type="number" min="0" placeholder="نرخی کڕین بە دینار">
+<input id="sell" type="number" min="0" placeholder="نرخی فرۆشتن بە دینار">
+<input id="stock" type="number" min="0" placeholder="ژمارەی کاڵا لە کۆگا">
+<button id="saveProductBtn" onclick="addProduct()">زیادکردنی کاڵا</button>
+<button class="secondary hidden" id="cancelEditBtn" onclick="cancelEdit()">هەڵوەشاندنەوە</button>
 
-<h3>تۆمارکردنی فرۆشتن</h3>
-<input id="saleId" type="number" placeholder="ژمارەی کاڵا (لە لیستەکە)">
-<input id="saleQty" type="number" placeholder="ژمارەی فرۆشراو">
+<h3>📋 لیستی کاڵاکان</h3>
+<div id="inventory"></div>
+
+<hr>
+<h3>🧾 تۆمارکردنی فرۆشتن</h3>
+<select id="saleProduct"><option value="">کاڵا هەڵبژێرە</option></select>
+<input id="saleQty" type="number" min="1" placeholder="ژمارەی فرۆشراو">
 <button onclick="recordSale()">تۆمارکردنی فرۆشتن</button>
 
-<h3>تۆمارکردنی خەرجی</h3>
-<input id="expense" type="number" placeholder="بڕی خەرجی بە دینار">
-<button onclick="addExpense()">تۆمارکردن</button>
+<h3>💸 تۆمارکردنی خەرجی</h3>
+<input id="expenseName" placeholder="ناوی خەرجی">
+<input id="expense" type="number" min="1" placeholder="بڕی خەرجی بە دینار">
+<button onclick="addExpense()">تۆمارکردنی خەرجی</button>
 
-<h3>📦 کۆگا و حسابات</h3>
-<div id="inventory"></div>
+<h3>📊 ڕاپۆرتی کۆگا و حسابات</h3>
 <div id="report"></div>
 </div>
 </div>
 </section>
-
 <footer>
 <p>© Talli Awreshm</p>
 <p>خزمەتگوزاری و کوالێتی باشتر</p>
 </footer>
 
 <script>
-let products=JSON.parse(localStorage.getItem("products")||"[]");
-let sales=JSON.parse(localStorage.getItem("sales")||"[]");
-let expenses=JSON.parse(localStorage.getItem("expenses")||"[]");
-
-function save(){
-localStorage.setItem("products",JSON.stringify(products));
-localStorage.setItem("sales",JSON.stringify(sales));
-localStorage.setItem("expenses",JSON.stringify(expenses));
-}
-
+const KEY_PRODUCTS="ta_products_v2",KEY_SALES="ta_sales_v2",KEY_EXPENSES="ta_expenses_v2";
+let products=JSON.parse(localStorage.getItem(KEY_PRODUCTS)||"[]");
+let sales=JSON.parse(localStorage.getItem(KEY_SALES)||"[]");
+let expenses=JSON.parse(localStorage.getItem(KEY_EXPENSES)||"[]");
+let editingIndex=-1;
+const money=n=>Number(n||0).toLocaleString("en-US");
+function save(){localStorage.setItem(KEY_PRODUCTS,JSON.stringify(products));localStorage.setItem(KEY_SALES,JSON.stringify(sales));localStorage.setItem(KEY_EXPENSES,JSON.stringify(expenses));}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function render(){
-document.getElementById("products").innerHTML=products.map((p,i)=>`
-<div class="card">
-<h3>${p.name}</h3>
-<p class="price">${Number(p.sell).toLocaleString()} دینار</p>
-<p>بەردەست: ${p.stock}</p>
-<button onclick="order(${i})">داواکردن</button>
-</div>`).join("");
-
-document.getElementById("inventory").innerHTML=products.map((p,i)=>`
-<div class="card">
-${i+1}. ${p.name}<br>
-نرخی کڕین: ${p.buy}<br>
-نرخی فرۆشتن: ${p.sell}<br>
-ماوە لە کۆگا: ${p.stock}
-</div>`).join("");
-
-let income=sales.reduce((a,s)=>a+s.profit,0);
-let cost=expenses.reduce((a,e)=>a+e,0);
-document.getElementById("report").innerHTML=`
-<div class="card">
-<h3>ڕاپۆرتی حسابات</h3>
-کۆی قازانجی فرۆشتن: ${income.toLocaleString()} دینار<br>
-کۆی خەرجی: ${cost.toLocaleString()} دینار<br>
-<strong>قازانج/زیانی کۆتایی: ${(income-cost).toLocaleString()} دینار</strong>
-</div>`;
+ const cats=["هەمووی",...new Set(products.map(p=>p.category||"بەرهەمی تر"))];
+ const filters=document.getElementById("filters");
+ filters.innerHTML=cats.map((c,i)=>`<button class="${i===0?"active":""}" onclick="filterProducts('${safe(c)}',this)">${safe(c)}</button>`).join("");
+ showProducts("هەمووی");
+ renderAdmin();
 }
-
-function login(){
-if(document.getElementById("password").value==="1234"){
-document.getElementById("panel").classList.remove("hidden");
-}else alert("وشەی نهێنی هەڵەیە");
+function filterProducts(cat,btn){
+ document.querySelectorAll("#filters button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ const list=cat==="هەمووی"?products:products.filter(p=>(p.category||"بەرهەمی تر")===cat);
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`
+ <div class="card product"><h3>${safe(p.name)}</h3><div class="small">${safe(p.category||"بەرهەمی تر")}</div>
+ <p class="price">${money(p.sell)} دینار</p><p>بەردەست: ${money(p.stock)}</p>
+ <button onclick="orderByName('${encodeURIComponent(p.name)}',${Number(p.sell)||0})">داواکردن</button></div>`).join(""):`<div class="card">هیچ کاڵایەک لەم پۆلەدا نییە.</div>`;
 }
-
+function showProducts(cat){filterProducts(cat,document.querySelector("#filters button"));}
+function renderAdmin(){
+ document.getElementById("inventory").innerHTML=products.length?products.map((p,i)=>`
+ <div class="card"><b>${i+1}. ${safe(p.name)}</b> <span class="small">(${safe(p.category||"بەرهەمی تر")})</span><br>
+ نرخی کڕین: ${money(p.buy)} دینار<br>نرخی فرۆشتن: ${money(p.sell)} دینار<br>ماوە لە کۆگا: ${money(p.stock)}
+ <div><button class="secondary" onclick="editProduct(${i})">دەستکاری</button><button class="danger" onclick="deleteProduct(${i})">سڕینەوە</button></div></div>`).join(""):"هێشتا هیچ کاڵایەک زیاد نەکراوە.";
+ document.getElementById("saleProduct").innerHTML='<option value="">کاڵا هەڵبژێرە</option>'+products.map((p,i)=>`<option value="${i}">${safe(p.name)} — بەردەست: ${money(p.stock)}</option>`).join("");
+ const revenue=sales.reduce((a,s)=>a+s.total,0),gross=sales.reduce((a,s)=>a+s.profit,0),cost=expenses.reduce((a,e)=>a+e.amount,0);
+ const stockValue=products.reduce((a,p)=>a+(Number(p.buy)||0)*(Number(p.stock)||0),0);
+ document.getElementById("report").innerHTML=`
+ <div class="stat">کۆی فرۆشتن: <b>${money(revenue)} دینار</b></div>
+ <div class="stat">قازانجی فرۆشتن: <b>${money(gross)} دینار</b></div>
+ <div class="stat">کۆی خەرجییەکان: <b>${money(cost)} دینار</b></div>
+ <div class="stat">قازانجی دوای خەرجی: <b>${money(gross-cost)} دینار</b></div>
+ <div class="stat">نرخی کاڵای ماوە لە کۆگا: <b>${money(stockValue)} دینار</b></div>
+ <p class="small">تێبینی: زانیارییەکان لە هەمان وێبگەڕ/ئامێر هەڵدەگیرێن.</p>`;
+}
+function login(){if(document.getElementById("password").value==="1234"){document.getElementById("panel").classList.remove("hidden");renderAdmin();}else alert("وشەی نهێنی هەڵەیە.");}
 function addProduct(){
-let name=document.getElementById("name").value;
-let buy=Number(document.getElementById("buy").value);
-let sell=Number(document.getElementById("sell").value);
-let stock=Number(document.getElementById("stock").value);
-if(!name||buy<0||sell<=0||stock<0)return alert("زانیارییەکان پڕ بکەرەوە");
-products.push({name,buy,sell,stock});
-save();render();alert("کاڵاکە زیادکرا");
+ const name=document.getElementById("name").value.trim(),category=document.getElementById("category").value,buy=Number(document.getElementById("buy").value),sell=Number(document.getElementById("sell").value),stock=Number(document.getElementById("stock").value);
+ if(!name||document.getElementById("buy").value===""||document.getElementById("sell").value===""||document.getElementById("stock").value===""||buy<0||sell<=0||stock<0)return alert("تکایە هەموو زانیارییەکان بە دروستی پڕ بکەرەوە.");
+ const item={name,category,buy,sell,stock};
+ if(editingIndex>=0){products[editingIndex]=item;editingIndex=-1;document.getElementById("saveProductBtn").textContent="زیادکردنی کاڵا";document.getElementById("cancelEditBtn").classList.add("hidden");}
+ else products.push(item);
+ save();clearProductForm();render();alert("زانیارییەکە پاشەکەوت کرا.");
 }
-
-function recordSale(){
-let i=Number(document.getElementById("saleId").value)-1;
-let q=Number(document.getElementById("saleQty").value);
-if(!products[i]||q<=0||q>products[i].stock)return alert("زانیاری فرۆشتن هەڵەیە");
-products[i].stock-=q;
-sales.push({profit:(products[i].sell-products[i].buy)*q});
-save();render();alert("فرۆشتن تۆمارکرا");
-}
-
-function addExpense(){
-let e=Number(document.getElementById("expense").value);
-if(e<=0)return alert("بڕی خەرجی بنووسە");
-expenses.push(e);save();render();alert("خەرجی تۆمارکرا");
-}
-
-function order(i){
-let p=products[i];
-let msg=`سڵاو، دەمەوێت ${p.name} بکڕم. نرخی ${p.sell} دینار`;
-window.open("https://wa.me/9647507845384?text="+encodeURIComponent(msg));
-}
-
-function orderAll(){
-window.open("https://wa.me/9647507845384");
-}
-
+function clearProductForm(){["name","buy","sell","stock"].forEach(id=>document.getElementById(id).value="");document.getElementById("category").selectedIndex=0;}
+function editProduct(i){const p=products[i];editingIndex=i;document.getElementById("name").value=p.name;document.getElementById("category").value=p.category||"بەرهەمی تر";document.getElementById("buy").value=p.buy;document.getElementById("sell").value=p.sell;document.getElementById("stock").value=p.stock;document.getElementById("saveProductBtn").textContent="پاشەکەوتکردنی گۆڕانکاری";document.getElementById("cancelEditBtn").classList.remove("hidden");document.getElementById("name").scrollIntoView({behavior:"smooth",block:"center"});}
+function cancelEdit(){editingIndex=-1;clearProductForm();document.getElementById("saveProductBtn").textContent="زیادکردنی کاڵا";document.getElementById("cancelEditBtn").classList.add("hidden");}
+function deleteProduct(i){if(confirm("دڵنیایت لە سڕینەوەی ئەم کاڵایە؟")){products.splice(i,1);save();render();}}
+function recordSale(){const i=Number(document.getElementById("saleProduct").value),q=Number(document.getElementById("saleQty").value);if(document.getElementById("saleProduct").value===""||!Number.isInteger(q)||q<=0||!products[i]||q>Number(products[i].stock))return alert("کاڵا یان ژمارەی فرۆشتن هەڵەیە.");const p=products[i];sales.push({name:p.name,qty:q,total:p.sell*q,profit:(p.sell-p.buy)*q,date:new Date().toISOString()});p.stock-=q;save();render();document.getElementById("saleQty").value="";alert("فرۆشتن تۆمارکرا.");}
+function addExpense(){const name=document.getElementById("expenseName").value.trim()||"خەرجی",amount=Number(document.getElementById("expense").value);if(!Number.isFinite(amount)||amount<=0)return alert("بڕی خەرجی بە دروستی بنووسە.");expenses.push({name,amount,date:new Date().toISOString()});save();renderAdmin();document.getElementById("expenseName").value="";document.getElementById("expense").value="";alert("خەرجی تۆمارکرا.");}
+function orderByName(encoded,price){const name=decodeURIComponent(encoded),msg=`سڵاو، دەمەوێت ${name} بکڕم. نرخی ${money(price)} دینار`;window.open("https://wa.me/9647507845384?text="+encodeURIComponent(msg),"_blank");}
+function orderAll(){window.open("https://wa.me/9647507845384","_blank");}
 render();
 </script>
 </body>
